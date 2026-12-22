@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Add-in de Revit. Compila contra las DLL de la instalación de Revit (no se incluyen en el repo).
+    Para otra versión instalada: dotnet build -p:RevitYear=2027
+    Las DLL de Revit 2026 instaladas en este equipo están compiladas para .NET 10 (System.Runtime 10.0),
+    por eso el target es net10.0-windows. Si cambias de versión de Revit, comprueba el target que usa.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>FoundationDetail.Revit</AssemblyName>
+    <RootNamespace>FoundationDetail.Revit</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- MSB3277: ruido de conflicto de versiones de WindowsBase/System.Windows.Forms entre las DLL de Revit y el SDK. No afecta al add-in. -->
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <RevitYear Condition="'$(RevitYear)' == ''">2026</RevitYear>
+    <RevitInstallDir Condition="'$(RevitInstallDir)' == ''">C:\Program Files\Autodesk\Revit $(RevitYear)</RevitInstallDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitInstallDir)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitInstallDir)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FoundationDetail.Core\FoundationDetail.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Config\FoundationDetail.settings.json" Link="FoundationDetail.settings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Familia base del proyecto (copia de la biblioteca de Revit). Se instala junto a la DLL. -->
+    <None Include="..\..\families\M_Footing-Rectangular.rfa" Link="Families\M_Footing-Rectangular.rfa" Condition="Exists('..\..\families\M_Footing-Rectangular.rfa')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

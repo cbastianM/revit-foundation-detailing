@@ -1,0 +1,9 @@
+{
+  "baseFamilyPath": "Families/M_Footing-Rectangular.rfa",
+  "outputFolder": null,
+  "parameterNames": {
+    "Width": [ "Width", "Ancho" ],
+    "Length": [ "Length", "Largo" ],
+    "Thickness": [ "Foundation Thickness", "Foundation_Thickness", "Thickness", "Espesor" ]
+  }
+}
