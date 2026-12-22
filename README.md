@@ -2,6 +2,8 @@
 
 C# add-in for Revit 2026 that turns a foundation design exported as JSON into a Revit model.
 
+The JSON comes from [Smart Foundation](https://github.com/cbastianM/smart-foundation), a web app for shallow foundation design. Together they take a project from calculation to BIM model.
+
 From the JSON file (schema `foundationapp.revit` 2.0) it creates:
 
 - one **footing family** per family in the file, based on `M_Footing-Rectangular.rfa`;
