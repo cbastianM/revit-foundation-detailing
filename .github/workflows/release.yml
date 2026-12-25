@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compilar el núcleo
+        run: dotnet build src/FoundationDetail.Core -c Release
+
+      - name: Publicar la herramienta de validación
+        run: dotnet publish src/FoundationDetail.Cli -c Release -o out/cli
+
+      - name: Empaquetar
+        shell: pwsh
+        run: Compress-Archive -Path out/cli/* -DestinationPath "FoundationDetail-Cli-${{ github.ref_name }}.zip"
+
+      - name: Crear el release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "FoundationDetail-Cli-${{ github.ref_name }}.zip" --title "FoundationDetail ${{ github.ref_name }}" --generate-notes --prerelease
